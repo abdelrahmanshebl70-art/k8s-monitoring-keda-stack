@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service 
+metadata:
+ name: svc-app
+spec:
+ type: ClusterIP
+ selector:
+  env: pro 
+ ports:
+  - name: myapp 
+    port: 80

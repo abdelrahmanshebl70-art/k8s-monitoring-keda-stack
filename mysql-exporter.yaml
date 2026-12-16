@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-exporter
+  namespace: default
+  labels:
+    app: mysql-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-exporter
+  template:
+    metadata:
+      labels:
+        app: mysql-exporter
+    spec:
+      containers:
+        - name: mysqld-exporter
+          image: prom/mysqld-exporter:latest
+          args:
+            - "--config.my-cnf=/etc/mysql-exporter/.my.cnf"
+          ports:
+            - containerPort: 9104
+              name: metrics
+          volumeMounts:
+            - name: cnf-vol
+              mountPath: /etc/mysql-exporter/.my.cnf
+              subPath: my.cnf
+              readOnly: true
+      volumes:
+        - name: cnf-vol
+          configMap:
+            name: mysql-exporter-cnf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-exporter
+  namespace: default
+  labels:
+    app: mysql-exporter
+spec:
+  selector:
+    app: mysql-exporter
+  ports:
+    - name: metrics
+      port: 9104
+      targetPort: 9104

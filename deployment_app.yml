@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment 
+metadata:
+ name: myapp
+spec:
+ replicas: 3
+ strategy: 
+  type: RollingUpdate
+  rollingUpdate:
+   maxUnavailable: 0
+   maxSurge: 2
+ selector:
+  matchLabels:
+   env: pro 
+ template:
+   metadata:
+    labels:
+     env: pro 
+   spec:
+    volumes:
+      - name: config-nginx
+        configMap:
+          name: myconfig
+      - name: mypvc 
+        persistentVolumeClaim:
+          claimName: mypvc-app
+    containers:
+      - name: myapp 
+        image:  abdelrahmanshipl333/alaa
+        ports:
+         - containerPort: 80
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        volumeMounts:
+          - mountPath: /etc/nginx/nginx.conf
+            name: config-nginx
+            subPath: nginx.conf
+
+        startupProbe:
+          httpGet:
+           path: /
+           port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          failureThreshold: 10 
+
+        livenessProbe:
+          httpGet:
+            path: / 
+            port: 80
+          periodSeconds: 10
+       
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 10
+        lifecycle:
+         preStop:
+          exec:
+           command: ["sh", "-c", "sleep 30"]
+   

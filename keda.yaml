@@ -1,0 +1,42 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: myapp-scaler
+  namespace: default
+spec:
+ scaleTargetRef:
+   name: myapp 
+ minReplicaCount: 2
+ maxReplicaCount: 5
+ pollingInterval: 15
+ cooldownPeriod: 180
+ advanced:
+   horizontalPodAutoscalerConfig:
+     behavior:
+       scaleUp:
+         stabilizationWindowSeconds: 0
+         policies:
+          - type: Pods
+            value: 1
+            periodSeconds: 30
+       scaleDown:
+         stabilizationWindowSeconds: 180
+         policies:
+          - type: Pods 
+            value: 1
+            periodSeconds: 60
+ triggers:
+    - type: cpu
+      metricType: Utilization
+      metadata:
+       value: "70"
+    - type: memory 
+      metricType: Utilization
+      metadata:
+       value: "80"
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        metricName: mysql_active_connections
+        threshold: "5"
+        query: sum(mysql_global_status_threads_connected)

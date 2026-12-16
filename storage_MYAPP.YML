@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mypv-app
+spec:
+  storageClassName: ""
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteMany
+  hostPath:
+    path: /myapp
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mypvc-app
+spec:
+  storageClassName: ""
+  volumeName: mypv-app
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 2Gi

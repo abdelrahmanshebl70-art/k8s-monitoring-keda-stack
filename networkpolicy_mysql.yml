@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql-allow-app-and-exporter
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+       env: DB
+  policyTypes:
+   - Ingress
+  ingress:
+   - from:
+       - podSelector:
+           matchLabels:
+             env: pro 
+       - podSelector:
+           matchLabels:
+               app: mysql-exporter
+     ports:
+       - protocol: TCP
+         port: 3306
